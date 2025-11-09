@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, maximum-scale=1, minimum-scale=1">
+    <title>SA Calculator</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+
+        :root {
+            --primary-orange: #f57c00;
+            --light-grey: #f0f0f0;
+            --text-grey: #5f6368;
+            --text-dark: #202124;
+            --bmi-orange: #F44336;
+            --bmi-green: #4CAF50;
+            --bmi-blue: #2196F3;
+            --bmi-red: #F44336;
+        }
+
+        /* --- Global Reset and Fullscreen Setup --- */
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent; /* Removes tap highlight on mobile */
+        }
+
+        html {
+            height: 100%;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Roboto', sans-serif;
+            background-color: #f8f9fa;
+            display: flex;
+            height: 100vh; /* Full viewport height */
+            overflow: hidden; /* Prevents scrolling on the body */
+        }
+        
+        /* --- Container Styles --- */
+        .calculator-container, .age-calculator-container, .bmi-calculator-container, .mass-calculator-container, .discount-calculator-container, .history-container, .about-container {
+            width: 100%;
+            height: 100%;
+            border-radius: 0;
+            background-color: #ffffff;
+            box-shadow: none;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .age-calculator-container, .bmi-calculator-container, .mass-calculator-container, .discount-calculator-container, .history-container, .about-container {
+            display: none; /* Initially hidden */
+        }
+        
+        /* --- Header Styles --- */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            color: #333;
+            flex-shrink: 0; /* Prevents header from shrinking */
+        }
+        
+        .back-arrow {
+            font-size: 24px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .header-title {
+            font-weight: bold;
+            font-size: 24px;
+        }
+        
+        .header-action {
+            font-size: 16px;
+            color: var(--primary-orange);
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .menu-container {
+            position: relative;
+        }
+
+        .menu-icon {
+            width: 24px;
+            height: 24px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .menu-icon .dot {
+            width: 4px;
+            height: 4px;
+            background-color: #5f6368;
+            border-radius: 50%;
+        }
+
+        .dropdown-menu {
+            display: none;
+            position: absolute;
+            top: 30px;
+            right: 0;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            list-style: none;
+            padding: 10px 0;
+            margin: 0;
+            width: 200px;
+            z-index: 1000;
+        }
+
+        .dropdown-menu.show {
+            display: block;
+        }
+
+        .dropdown-menu li {
+            padding: 12px 20px;
+            font-size: 16px;
+            color: #333;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .dropdown-menu li:hover {
+            background-color: #f2f2f2;
+        }
+
+        /* --- Standard Calculator Styles --- */
+        .calculator-display {
+            background-color: #ffffff;
+            padding: 20px;
+            text-align: right;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            flex-grow: 1; /* Allows display to take up available space */
+        }
+
+        .history-text {
+            width: 100%;
+            border: none;
+            background: transparent;
+            text-align: right;
+            font-size: 24px;
+            color: var(--text-grey);
+            outline: none;
+            white-space: nowrap;
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding-bottom: 5px;
+        }
+
+        .display-text {
+            font-size: 48px;
+            color: var(--text-dark);
+            word-wrap: break-word;
+            word-break: break-all;
+        }
+
+        .calculator-buttons {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+
+        .btn {
+            border: none;
+            background-color: #ffffff;
+            color: var(--text-dark);
+            font-size: 20px;
+            padding: 20px;
+            border-radius: 15px;
+            cursor: pointer;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            transition: all 0.2s ease-in-out;
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-blue {
+            color: #007bff;
+        }
+
+        .btn-equals {
+            grid-row: span 2;
+            background-color: #007bff;
+            color: #ffffff;
+            font-size: 28px;
+        }
+        
+        /* --- Age Calculator Styles --- */
+        .age-calculator-body {
+            padding: 0 20px 20px;
+            background-color: #f8f9fa;
+            flex-grow: 1;
+            overflow-y: auto; /* Allow scrolling if content overflows */
+        }
+
+        .date-inputs {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 16px;
+        }
+        
+        .date-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .date-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .date-row label {
+            font-size: 16px;
+            color: var(--text-grey);
+        }
+
+        .date-row input[type="date"] {
+            font-family: 'Roboto', sans-serif;
+            font-weight: 500;
+            font-size: 16px;
+            color: var(--primary-orange);
+            border: none;
+            background: transparent;
+            text-align: right;
+            outline: none;
+        }
+        
+        input[type="date"]::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+        }
+
+        .result-cards {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background-color: #fff;
+            border-radius: 16px;
+            padding: 20px;
+            text-align: center;
+        }
+        
+        .card .title {
+            color: var(--primary-orange);
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 10px;
+        }
+
+        .card .main-text {
+            font-size: 36px;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+        
+        .card .main-text span {
+             font-size: 18px;
+        }
+
+        .card .sub-text {
+            color: var(--text-grey);
+            font-size: 14px;
+        }
+        
+        .next-birthday-icon {
+            background-color: var(--primary-orange);
+            color: white;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 20px;
+            margin-bottom: 10px;
+        }
+        
+        .next-birthday .day-text {
+            font-size: 20px;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+        
+        .summary {
+            margin-top: 20px;
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 16px;
+        }
+        
+        .summary-title {
+            color: var(--primary-orange);
+            font-weight: 500;
+            font-size: 18px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+        }
+
+        .summary-item {
+            text-align: center;
+        }
+
+        .summary-item .value {
+            font-size: 20px;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .summary-item .label {
+            font-size: 14px;
+            color: var(--text-grey);
+        }
+        
+        /* --- BMI Calculator Styles --- */
+        .bmi-calculator-body {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .bmi-input-group {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .bmi-input-label {
+            font-size: 20px;
+            color: var(--text-dark);
+        }
+
+        .bmi-input-value {
+            text-align: right;
+        }
+
+        .bmi-input-value input[type="number"] {
+            font-size: 40px;
+            font-weight: 500;
+            color: var(--bmi-orange);
+            border: none;
+            background-color: transparent;
+            width: 100px;
+            text-align: right;
+            outline: none;
+        }
+        .bmi-input-value input[type="number"]::-webkit-outer-spin-button,
+        .bmi-input-value input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .bmi-input-value input[type="number"] {
+            -moz-appearance: textfield;
+        }
+
+        .bmi-input-unit {
+            font-size: 16px;
+            color: var(--text-grey);
+        }
+
+        .bmi-result-card {
+            background-color: #fff;
+            border-radius: 16px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+
+        .bmi-result-value {
+            font-size: 52px;
+            font-weight: 700;
+            color: var(--bmi-orange);
+        }
+        
+        .bmi-result-value span {
+            font-size: 24px;
+            font-weight: 500;
+            color: #333;
+            margin-left: 8px;
+        }
+        
+        .bmi-result-category {
+            font-size: 18px;
+            font-weight: 500;
+            margin-top: 5px;
+            color: var(--bmi-green);
+        }
+        
+        .bmi-info-scale-container {
+            position: relative;
+            margin-top: 15px;
+            padding: 0 10px;
+        }
+
+        .bmi-scale-bar {
+            height: 8px;
+            border-radius: 4px;
+            background: linear-gradient(to right, 
+                var(--bmi-blue) 0%, 
+                var(--bmi-blue) 15.625%, 
+                var(--bmi-green) 15.625%, 
+                var(--bmi-green) 37.5%,    
+                var(--bmi-red) 37.5%, 
+                var(--bmi-red) 100%
+            );
+            position: relative;
+        }
+
+        .bmi-scale-indicator {
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transform: translate(-50%, -50%);
+            width: 2px;
+            height: 20px;
+            background-color: #333;
+            transition: left 0.3s ease-in-out;
+        }
+        
+        .bmi-scale-labels, .bmi-scale-values {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 8px;
+        }
+        
+        .bmi-scale-labels {
+             padding: 0 15px;
+        }
+
+        .bmi-scale-labels span {
+            font-size: 14px;
+        }
+        
+        .bmi-scale-values {
+            font-size: 14px;
+            color: var(--text-grey);
+            padding: 0;
+        }
+
+        /* --- Mass Calculator Styles --- */
+        .mass-calculator-body {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .mass-display {
+            padding: 20px;
+            flex-grow: 1;
+        }
+
+        .mass-display-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 10px;
+            cursor: pointer;
+            border-radius: 12px;
+        }
+        
+        .mass-display-row.active .mass-unit-selector, 
+        .mass-display-row.active .mass-value-display .mass-value {
+            color: var(--primary-orange);
+        }
+
+        .mass-unit-selector {
+            font-size: 28px;
+            font-weight: 500;
+            color: var(--text-dark);
+        }
+
+        .mass-value-display {
+            text-align: right;
+        }
+        .mass-value-display .mass-value {
+            font-size: 36px;
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+        .mass-value-display .mass-unit-name {
+            font-size: 16px;
+            color: var(--text-grey);
+        }
+
+        .mass-keypad {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            padding: 20px;
+            gap: 15px;
+            background-color: #f8f9fa;
+        }
+
+        .mass-keypad .btn {
+            font-size: 24px;
+            padding: 20px 0;
+        }
+        
+        .mass-keypad .btn-special {
+            background-color: #f0f0f0;
+            color: var(--primary-orange);
+            font-size: 24px;
+            font-weight: 500;
+        }
+        
+        .mass-keypad .btn-backspace img {
+            height: 24px;
+            width: 24px;
+            pointer-events: none;
+        }
+
+        .mass-keypad .btn-ac {
+            grid-row: span 2;
+        }
+
+        .mass-keypad .btn-backspace {
+            grid-row: span 2;
+        }
+        
+        /* --- Discount Calculator Styles --- */
+        .discount-calculator-body {
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .discount-display {
+            padding: 20px 20px 10px;
+        }
+        
+        .discount-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            font-size: 22px;
+            cursor: pointer;
+        }
+        
+        .discount-row .label {
+            color: var(--text-dark);
+        }
+        .discount-row .value {
+            font-weight: 500;
+        }
+        
+        #discount-original-price.value, #discount-percent.value {
+            color: var(--primary-orange);
+            border-bottom: 2px solid transparent;
+        }
+        .discount-row.active .value {
+             border-bottom-color: var(--primary-orange);
+        }
+        
+        .discount-save-info {
+            text-align: center;
+            padding: 5px 20px 15px;
+            font-size: 16px;
+            color: var(--text-grey);
+        }
+
+        .discount-keypad {
+            display: grid;
+            grid-template-columns: 3fr 1fr;
+            grid-template-rows: repeat(4, 1fr);
+            gap: 15px;
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+        
+        .discount-keypad-numbers {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            grid-column: 1 / 2;
+            grid-row: 1 / 5;
+        }
+        
+        .discount-keypad .btn {
+            font-size: 28px;
+            padding: 20px;
+        }
+
+        .discount-keypad-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            grid-column: 2 / 3;
+            grid-row: 1 / 5;
+        }
+
+        .discount-keypad-actions .btn {
+            flex-grow: 1;
+            font-size: 24px;
+        }
+
+        .discount-keypad-actions .btn-ac {
+             background-color: #ffe0b2;
+             color: var(--primary-orange);
+        }
+        
+        .discount-keypad-actions .btn-backspace {
+            background-color: #ffe0b2;
+        }
+
+        .discount-keypad-actions .btn-backspace img {
+            height: 28px;
+            width: 28px;
+            pointer-events: none;
+        }
+        
+        /* --- History Styles --- */
+        .history-body {
+            padding: 0 20px 20px;
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+        
+        #history-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        #history-list li {
+            padding: 15px 5px;
+            border-bottom: 1px solid #eee;
+            text-align: right;
+        }
+        
+        #history-list li .history-expression {
+            color: var(--text-grey);
+            font-size: 16px;
+            display: block;
+        }
+        
+        #history-list li .history-result {
+            color: var(--text-dark);
+            font-size: 24px;
+            font-weight: 500;
+        }
+        
+        #no-history-msg {
+            text-align: center;
+            color: var(--text-grey);
+            padding-top: 50px;
+            font-size: 18px;
+        }
+        
+        /* --- About Section Styles --- */
+        .about-body {
+            padding: 10px 25px 25px;
+            color: var(--text-dark);
+            flex-grow: 1;
+            overflow-y: auto;
+            text-align: left;
+        }
+
+        .about-logo-container {
+            text-align: center;
+            margin: 15px 0;
+        }
+
+        .about-logo-container img {
+            width: 80px;
+            height: 80px;
+        }
+        
+        .about-logo-container .logo-text {
+            font-weight: bold;
+            font-size: 16px;
+            margin-top: 5px;
+        }
+
+        .about-section-title {
+            font-weight: bold;
+            font-size: 16px;
+            margin-top: 15px;
+            margin-bottom: 15px;
+        }
+
+        .about-body p {
+            font-size: 15px;
+            line-height: 1.5;
+            margin: 15px 0;
+        }
+
+        .about-body ul {
+            list-style-type: none;
+            padding-left: 0;
+            margin: 15px 0;
+        }
+
+        .about-body ul li {
+            font-size: 15px;
+            position: relative;
+            padding-left: 15px;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+        
+        .about-body ul li::before {
+            content: "•";
+            position: absolute;
+            left: 0;
+            color: var(--text-dark);
+            font-weight: bold;
+        }
+        
+        .about-info-block {
+            font-size: 15px;
+            line-height: 1.6;
+        }
+        
+        .about-tagline {
+            font-weight: bold;
+            text-align: center;
+            margin-top: 25px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Standard Calculator -->
+    <div class="calculator-container" id="standard-calculator">
+        <div class="header">
+            <span class="header-title">SA Calculator</span>
+            <div class="menu-container">
+                <div class="menu-icon" id="menu-icon">
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+                <ul class="dropdown-menu" id="dropdown-menu">
+                    <li id="show-age-calculator">Age Calculate</li>
+                    <li id="show-bmi-calculator">BMI Calculate</li>
+                    <li id="show-mass-calculator">Mass Calculate</li>
+                    <li id="show-discount-calculator">Discount Calculate</li>
+                    <li id="show-history">History</li>
+                    <li id="show-about">About</li>
+                </ul>
+            </div>
+        </div>
+        <div class="calculator-display">
+            <div class="history-text" id="history-display"></div>
+            <div class="display-text" id="display">0</div>
+        </div>
+        <div class="calculator-buttons">
+            <button class="btn" onclick="memoryClear()">MC</button>
+            <button class="btn" onclick="memoryAdd()">M+</button>
+            <button class="btn" onclick="memorySubtract()">M-</button>
+            <button class="btn" onclick="memoryRecall()">MR</button>
+            <button class="btn btn-blue" onclick="clearDisplay()">AC</button>
+            <button class="btn btn-blue" onclick="appendOperator('/')">÷</button>
+            <button class="btn btn-blue" onclick="appendOperator('*')">×</button>
+            <button class="btn btn-blue" onclick="backspace()">D</button>
+            <button class="btn" onclick="appendNumber('7')">7</button>
+            <button class="btn" onclick="appendNumber('8')">8</button>
+            <button class="btn" onclick="appendNumber('9')">9</button>
+            <button class="btn btn-blue" onclick="appendOperator('-')">-</button>
+            <button class="btn" onclick="appendNumber('4')">4</button>
+            <button class="btn" onclick="appendNumber('5')">5</button>
+            <button class="btn" onclick="appendNumber('6')">6</button>
+            <button class="btn btn-blue" onclick="appendOperator('+')">+</button>
+            <button class="btn" onclick="appendNumber('1')">1</button>
+            <button class="btn" onclick="appendNumber('2')">2</button>
+            <button class="btn" onclick="appendNumber('3')">3</button>
+            <button class="btn btn-equals" onclick="calculateResult()">=</button>
+            <button class="btn" onclick="calculatePercentage()">%</button>
+            <button class="btn" onclick="appendNumber('0')">0</button>
+            <button class="btn" onclick="appendDecimal()">.</button>
+        </div>
+    </div>
+    
+    <!-- Age Calculator -->
+    <div class="age-calculator-container" id="age-calculator">
+        <div class="header">
+            <span class="back-arrow back-to-standard-calculator">&larr;</span>
+            <span class="header-title">Age</span>
+            <div style="width: 24px;"></div>
+        </div>
+        <div class="age-calculator-body">
+            <div class="date-inputs">
+                <div class="date-row">
+                    <label for="dob">Date of birth</label>
+                    <input type="date" id="dob">
+                </div>
+                <hr style="border: none; border-top: 1px solid #eee;">
+                <div class="date-row">
+                    <label for="today">Today</label>
+                    <input type="date" id="today">
+                </div>
+            </div>
+            <div class="result-cards">
+                <div class="card">
+                    <div class="title">Age</div>
+                    <div class="main-text"><span id="age-years">0</span> <span>years</span></div>
+                    <div class="sub-text" id="age-months-days">0 months | 0 days</div>
+                </div>
+                <div class="card next-birthday">
+                    <div class="title">Next birthday</div>
+                    <div class="next-birthday-icon">🎂</div>
+                    <div class="day-text" id="next-bday-day">-</div>
+                    <div class="sub-text" id="next-bday-countdown">0 months | 0 days</div>
+                </div>
+            </div>
+            <div class="summary">
+                <div class="summary-title">Summary</div>
+                <div class="summary-grid">
+                    <div class="summary-item"><div class="value" id="summary-years">0</div><div class="label">Years</div></div>
+                    <div class="summary-item"><div class="value" id="summary-months">0</div><div class="label">Months</div></div>
+                    <div class="summary-item"><div class="value" id="summary-weeks">0</div><div class="label">Weeks</div></div>
+                    <div class="summary-item"><div class="value" id="summary-days">0</div><div class="label">Days</div></div>
+                    <div class="summary-item"><div class="value" id="summary-hours">0</div><div class="label">Hours</div></div>
+                    <div class="summary-item"><div class="value" id="summary-minutes">0</div><div class="label">Minutes</div></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- BMI Calculator -->
+    <div class="bmi-calculator-container" id="bmi-calculator">
+        <div class="header">
+            <span class="back-arrow back-to-standard-calculator">&larr;</span>
+            <span class="header-title">BMI</span>
+            <div style="width: 24px;"></div>
+        </div>
+        <div class="bmi-calculator-body">
+            <div class="bmi-input-group">
+                <span class="bmi-input-label">Weight</span>
+                <div class="bmi-input-value">
+                    <input type="number" id="bmi-weight" value="60" min="1" max="500">
+                    <div class="bmi-input-unit">Kilograms</div>
+                </div>
+            </div>
+            <div class="bmi-input-group">
+                <span class="bmi-input-label">Height</span>
+                <div class="bmi-input-value">
+                    <input type="number" id="bmi-height" value="170" min="1" max="300">
+                    <div class="bmi-input-unit">Centimeters</div>
+                </div>
+            </div>
+            <div class="bmi-result-card">
+                <div class="bmi-result-value" id="bmi-result-value">0 <span>BMI</span></div>
+                <div class="bmi-result-category" id="bmi-result-category">-</div>
+                <div class="bmi-info-scale-container">
+                    <div class="bmi-scale-bar">
+                        <div class="bmi-scale-indicator" id="bmi-indicator"></div>
+                    </div>
+                    <div class="bmi-scale-labels">
+                         <span style="color: var(--bmi-blue);">Underweight</span>
+                         <span style="color: var(--bmi-green);">Normal</span>
+                         <span style="color: var(--bmi-red);">Overweight</span>
+                    </div>
+                    <div class="bmi-scale-values">
+                        <span>16.0</span>
+                        <span>18.5</span>
+                        <span>25.0</span>
+                        <span>40.0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mass Calculator -->
+    <div class="mass-calculator-container" id="mass-calculator">
+        <div class="header">
+            <span class="back-arrow back-to-standard-calculator">&larr;</span>
+            <span class="header-title">Mass</span>
+            <div style="width: 24px;"></div>
+        </div>
+        <div class="mass-calculator-body">
+            <div class="mass-display">
+                <div class="mass-display-row active" id="mass-kg-row">
+                    <div class="mass-unit-selector">kg ▾</div>
+                    <div class="mass-value-display">
+                        <div class="mass-value" id="mass-kg-value">0</div>
+                        <div class="mass-unit-name">Kilogram</div>
+                    </div>
+                </div>
+                 <div class="mass-display-row" id="mass-g-row">
+                    <div class="mass-unit-selector">g ▾</div>
+                    <div class="mass-value-display">
+                        <div class="mass-value" id="mass-g-value">0</div>
+                        <div class="mass-unit-name">Gram</div>
+                    </div>
+                </div>
+            </div>
+            <div class="mass-keypad">
+                <button class="btn">7</button><button class="btn">8</button><button class="btn">9</button>
+                <button class="btn btn-special btn-ac">AC</button>
+                <button class="btn">4</button><button class="btn">5</button><button class="btn">6</button>
+                <button class="btn btn-special btn-backspace">
+                     <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' height='24px' viewBox='0 0 24 24' width='24px' fill='%23f57c00'%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3Cpath d='M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.12c.36.53.9.88 1.59.88H22c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-3.71 13.29L16.59 15l-1.29 1.29c-.39.39-1.02.39-1.41 0-.39-.39-.39-1.02 0-1.41L15.17 13l-1.29-1.29c-.39-.39-.39-1.02 0-1.41s1.02-.39 1.41 0L16.59 12l1.29-1.29c.39.39 1.02.39 1.41 0 .39.39.39 1.02 0 1.41L18 13.41l1.29 1.29c.39.39.39 1.02 0 1.41-.39.38-1.03.38-1.42 0z'/%3E%3C/svg%3E" alt="backspace"/>
+                </button>
+                <button class="btn">1</button><button class="btn">2</button><button class="btn">3</button>
+                <button class="btn">.</button>
+                <button class="btn">0</button><button class="btn">00</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Discount Calculator -->
+    <div class="discount-calculator-container" id="discount-calculator">
+         <div class="header">
+            <span class="back-arrow back-to-standard-calculator">&larr;</span>
+            <span class="header-title">Discount</span>
+            <div style="width: 24px;"></div>
+        </div>
+        <div class="discount-calculator-body">
+            <div class="discount-display">
+                <div class="discount-row active" id="discount-original-price-row">
+                    <span class="label">Original price</span>
+                    <span class="value" id="discount-original-price">1,000</span>
+                </div>
+                 <div class="discount-row" id="discount-percent-row">
+                    <span class="label">Discount (% off)</span>
+                    <span class="value" id="discount-percent">10</span>
+                </div>
+                 <div class="discount-row" id="discount-final-price-row">
+                    <span class="label">Final price</span>
+                    <span class="value" id="discount-final-price">900</span>
+                </div>
+            </div>
+            <div class="discount-save-info" id="discount-save-info">You save 100</div>
+             <div class="discount-keypad">
+                <div class="discount-keypad-numbers">
+                    <button class="btn">7</button><button class="btn">8</button><button class="btn">9</button>
+                    <button class="btn">4</button><button class="btn">5</button><button class="btn">6</button>
+                    <button class="btn">1</button><button class="btn">2</button><button class="btn">3</button>
+                    <button class="btn">.</button><button class="btn">0</button><button class="btn">00</button>
+                </div>
+                <div class="discount-keypad-actions">
+                    <button class="btn btn-ac">AC</button>
+                    <button class="btn btn-backspace">
+                        <img src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='28' height='28' fill='%23f57c00'%3E%3Cpath d='M0 0h24v24H0z' fill='none'/%3E%3Cpath d='M22 3H7c-.69 0-1.23.35-1.59.88L0 12l5.41 8.12c.36.53.9.88 1.59.88H22c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-5.41 12.59L15 14l-1.59 1.59c-.39.39-1.02.39-1.41 0-.39-.39-.39-1.02 0-1.41L13.59 13 12 11.41c-.39-.39-.39-1.02 0-1.41s1.02-.39 1.41 0L15 11.59l1.59-1.59c.39-.39 1.02.39 1.41 0 .39.39.39 1.02 0 1.41L16.41 13l1.59 1.59c.39.39.39 1.02 0 1.41-.39.39-1.02.39-1.41 0z'/%3E%3C/svg%3E" alt="delete"/>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- History -->
+    <div class="history-container" id="history-view">
+        <div class="header">
+            <span class="back-arrow back-to-standard-calculator">&larr;</span>
+            <span class="header-title">History</span>
+            <span class="header-action" id="clear-history-btn">Clear</span>
+        </div>
+        <div class="history-body">
+            <p id="no-history-msg">No history yet.</p>
+            <ul id="history-list"></ul>
+        </div>
+    </div>
+    
+    <!-- About Section -->
+    <div class="about-container" id="about-view">
+        <div class="header">
+            <span class="back-arrow back-to-standard-calculator">&larr;</span>
+            <span class="header-title">About</span>
+            <div style="width: 24px;"></div> <!-- Spacer -->
+        </div>
+        <div class="about-body">
+            <div class="about-section-title">About SA CALCULATOR</div>
+            
+            <div class="about-logo-container">
+                 <img src="https://i.ibb.co/fGFb9Kfk/Picsart-25-10-20-23-21-52-303.jpg" alt="SA Calculator Logo">
+                 <div class="logo-text">SA Calculator</div>
+            </div>
+
+            <p>
+                SA CALCULATOR represents the next level of precision and design in modern calculation tools.
+                Built with a focus on accuracy, speed, and user experience, it delivers seamless performance for professionals, students,
+                and anyone who values efficiency.
+            </p>
+
+            <div class="about-section-title">Why Choose SA CALCULATOR:</div>
+            <ul>
+                <li>Advanced calculation engine for accurate results.</li>
+                <li>Elegant, minimal, and user-centered design.</li>
+                <li>Lightning-fast response with smooth functionality.</li>
+                <li>Secure, lightweight, and completely ad-free.</li>
+            </ul>
+
+            <div class="about-info-block">
+                Version: 1.0.0<br>
+                Developed by: KHAIRUL ISLAM ROBIN<br>
+                Email: Robin.official01@gmail.com
+            </div>
+
+            <p class="about-tagline">
+                SA CALCULATOR — Redefining simplicity through precision.
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // --- Global History Logic ---
+        let calculationHistory = JSON.parse(localStorage.getItem('calcHistory')) || [];
+
+        function saveHistory(expression, result) {
+            calculationHistory.unshift({ expression, result });
+            if (calculationHistory.length > 50) { // Keep history to a reasonable size
+                calculationHistory.pop();
+            }
+            localStorage.setItem('calcHistory', JSON.stringify(calculationHistory));
+        }
+        
+        // --- Standard Calculator Logic ---
+        const display = document.getElementById('display');
+        const historyDisplay = document.getElementById('history-display');
+        let currentInput = '';
+        let memory = 0;
+        let isResultCalculated = false;
+
+        function updateDisplays() {
+            historyDisplay.innerText = currentInput.replace(/\*/g, '×').replace(/\//g, '÷');
+            historyDisplay.scrollLeft = historyDisplay.scrollWidth;
+            let expressionToEvaluate = currentInput;
+            if (expressionToEvaluate === '') {
+                display.innerText = '0';
+                return;
+            }
+            const lastChar = currentInput.slice(-1);
+            if (['+', '-', '*', '/'].includes(lastChar)) {
+                expressionToEvaluate = currentInput.slice(0, -1);
+            }
+            try {
+                // This will show a live result preview
+                const result = new Function('return ' + expressionToEvaluate.replace(/[^-()\d/*+.]/g, ''))();
+                display.innerText = result;
+            } catch (error) {
+                // If there's an error in the preview (e.g., empty expression), do nothing or handle appropriately
+            }
+        }
+
+        function appendNumber(number) {
+            if (isResultCalculated) {
+                currentInput = '';
+                isResultCalculated = false;
+            }
+            currentInput += number;
+            updateDisplays();
+        }
+
+        function appendDecimal() {
+            if (!currentInput.split(/[\+\-\*\/]/).pop().includes('.')) {
+                currentInput += '.';
+                historyDisplay.innerText = currentInput;
+            }
+        }
+
+        function appendOperator(op) {
+            isResultCalculated = false;
+            const lastChar = currentInput.slice(-1);
+            if (currentInput !== '' && !['+', '-', '*', '/'].includes(lastChar)) {
+                currentInput += op;
+                updateDisplays();
+            }
+        }
+
+        function clearDisplay() {
+            currentInput = '';
+            isResultCalculated = false;
+            updateDisplays();
+        }
+
+        function backspace() {
+            currentInput = currentInput.slice(0, -1);
+            isResultCalculated = false;
+            updateDisplays();
+        }
+
+        function calculatePercentage() {
+            try {
+                const result = new Function('return ' + currentInput)();
+                currentInput = (result / 100).toString();
+                updateDisplays();
+            } catch (error) { display.innerText = 'Error'; }
+        }
+
+        function calculateResult() {
+            if (currentInput === '' || ['+', '-', '*', '/'].includes(currentInput.slice(-1))) {
+                return; // Do nothing if input is empty or ends with an operator
+            }
+            try {
+                const expression = currentInput.replace(/\*/g, '×').replace(/\//g, '÷');
+                const result = new Function('return ' + currentInput)();
+                historyDisplay.innerText = expression + '=';
+                currentInput = result.toString();
+                display.innerText = result;
+                isResultCalculated = true;
+                saveHistory(expression, result); // Save to history
+            } catch (error) { display.innerText = 'Error'; }
+        }
+
+        function memoryClear() { memory = 0; }
+        function memoryAdd() { try { memory += new Function('return ' + display.innerText)(); } catch (error) { display.innerText = 'Error'; } }
+        function memorySubtract() { try { memory -= new Function('return ' + display.innerText)(); } catch (error) { display.innerText = 'Error'; } }
+        function memoryRecall() { appendNumber(memory.toString()); }
+
+        // --- View Switching and Menu Logic ---
+        const menuIcon = document.getElementById('menu-icon');
+        const dropdownMenu = document.getElementById('dropdown-menu');
+        const standardCalculator = document.getElementById('standard-calculator');
+        const ageCalculator = document.getElementById('age-calculator');
+        const bmiCalculator = document.getElementById('bmi-calculator');
+        const massCalculator = document.getElementById('mass-calculator');
+        const discountCalculator = document.getElementById('discount-calculator');
+        const historyView = document.getElementById('history-view');
+        const aboutView = document.getElementById('about-view');
+        
+        const showAgeCalculatorBtn = document.getElementById('show-age-calculator');
+        const showBmiCalculatorBtn = document.getElementById('show-bmi-calculator');
+        const showMassCalculatorBtn = document.getElementById('show-mass-calculator');
+        const showDiscountCalculatorBtn = document.getElementById('show-discount-calculator');
+        const showHistoryBtn = document.getElementById('show-history');
+        const showAboutBtn = document.getElementById('show-about');
+        const backToCalculatorBtns = document.querySelectorAll('.back-to-standard-calculator');
+
+        menuIcon.addEventListener('click', (event) => {
+            event.stopPropagation();
+            dropdownMenu.classList.toggle('show');
+        });
+        window.addEventListener('click', () => {
+            if (dropdownMenu.classList.contains('show')) {
+                dropdownMenu.classList.remove('show');
+            }
+        });
+        
+        function switchView(viewToShow) {
+            [standardCalculator, ageCalculator, bmiCalculator, massCalculator, discountCalculator, historyView, aboutView].forEach(v => v.style.display = 'none');
+            viewToShow.style.display = 'flex';
+            dropdownMenu.classList.remove('show');
+        }
+
+        function navigateTo(view) {
+            window.history.pushState({ viewId: view.id }, '', `#${view.id}`);
+            switchView(view);
+        }
+
+        showAgeCalculatorBtn.addEventListener('click', () => navigateTo(ageCalculator));
+        showBmiCalculatorBtn.addEventListener('click', () => navigateTo(bmiCalculator));
+        showMassCalculatorBtn.addEventListener('click', () => navigateTo(massCalculator));
+        showDiscountCalculatorBtn.addEventListener('click', () => navigateTo(discountCalculator));
+        showHistoryBtn.addEventListener('click', () => {
+            renderHistory();
+            navigateTo(historyView);
+        });
+        showAboutBtn.addEventListener('click', () => navigateTo(aboutView));
+        
+        backToCalculatorBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                window.history.back();
+            });
+        });
+
+        window.addEventListener('popstate', function(event) {
+            // On back button press, always return to the main calculator
+            switchView(standardCalculator);
+        });
+
+        // --- History View Logic ---
+        const historyList = document.getElementById('history-list');
+        const noHistoryMsg = document.getElementById('no-history-msg');
+        const clearHistoryBtn = document.getElementById('clear-history-btn');
+
+        function renderHistory() {
+            historyList.innerHTML = '';
+            if (calculationHistory.length === 0) {
+                noHistoryMsg.style.display = 'block';
+                historyList.style.display = 'none';
+            } else {
+                noHistoryMsg.style.display = 'none';
+                historyList.style.display = 'block';
+                calculationHistory.forEach(item => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `<span class="history-expression">${item.expression} =</span><span class="history-result">${item.result}</span>`;
+                    historyList.appendChild(li);
+                });
+            }
+        }
+        clearHistoryBtn.addEventListener('click', () => {
+            if(confirm("Are you sure you want to clear all history?")){
+                calculationHistory = [];
+                localStorage.removeItem('calcHistory');
+                renderHistory();
+            }
+        });
+
+        // --- Age Calculator Logic ---
+        const dobInput = document.getElementById('dob');
+        const todayInput = document.getElementById('today');
+        const ageYearsEl = document.getElementById('age-years');
+        const ageMonthsDaysEl = document.getElementById('age-months-days');
+        const nextBdayDayEl = document.getElementById('next-bday-day');
+        const nextBdayCountdownEl = document.getElementById('next-bday-countdown');
+        const summaryYearsEl = document.getElementById('summary-years');
+        const summaryMonthsEl = document.getElementById('summary-months');
+        const summaryWeeksEl = document.getElementById('summary-weeks');
+        const summaryDaysEl = document.getElementById('summary-days');
+        const summaryHoursEl = document.getElementById('summary-hours');
+        const summaryMinutesEl = document.getElementById('summary-minutes');
+
+        function calculateAndDisplayAge() {
+            const dob = new Date(dobInput.value);
+            const today = new Date(todayInput.value);
+            if (isNaN(dob.getTime()) || isNaN(today.getTime()) || dob > today) return;
+            let ageYears = today.getFullYear() - dob.getFullYear();
+            let ageMonths = today.getMonth() - dob.getMonth();
+            let ageDays = today.getDate() - dob.getDate();
+            if (ageDays < 0) {
+                ageMonths--;
+                ageDays += new Date(today.getFullYear(), today.getMonth(), 0).getDate();
+            }
+            if (ageMonths < 0) {
+                ageYears--;
+                ageMonths += 12;
+            }
+            ageYearsEl.textContent = ageYears;
+            ageMonthsDaysEl.textContent = `${ageMonths} months | ${ageDays} days`;
+            const todayClean = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+            const nextBirthday = new Date(today.getFullYear(), dob.getMonth(), dob.getDate());
+            if (todayClean > nextBirthday) {
+                nextBirthday.setFullYear(today.getFullYear() + 1);
+            }
+            if (today.getMonth() === dob.getMonth() && today.getDate() === dob.getDate()) {
+                 nextBdayDayEl.textContent = "Today! 🎉";
+            } else {
+                const daysOfWeek = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+                nextBdayDayEl.textContent = daysOfWeek[nextBirthday.getDay()];
+            }
+            const diffTime = nextBirthday - todayClean;
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+            
+            let countdownMonths = 0;
+            let tempDate = new Date(todayClean);
+
+            while(tempDate < nextBirthday){
+                let oldMonth = tempDate.getMonth();
+                tempDate.setMonth(oldMonth + 1);
+                if(tempDate > nextBirthday) {
+                    tempDate.setMonth(oldMonth);
+                    break;
+                }
+                countdownMonths++;
+            }
+            let remainingDays = (nextBirthday - tempDate) / (1000 * 60 * 60 * 24);
+            let countdownDays = Math.round(remainingDays);
+
+            if (today.getMonth() === dob.getMonth() && today.getDate() === dob.getDate()) {
+                 countdownMonths = 0;
+                 countdownDays = 0;
+            }
+
+            nextBdayCountdownEl.textContent = `${countdownMonths} months | ${countdownDays} days`;
+
+            const totalDays = Math.floor((today - dob) / (1000 * 60 * 60 * 24));
+            summaryYearsEl.textContent = ageYears;
+            summaryMonthsEl.textContent = (ageYears * 12 + ageMonths).toLocaleString();
+            summaryWeeksEl.textContent = Math.floor(totalDays / 7).toLocaleString();
+            summaryDaysEl.textContent = totalDays.toLocaleString();
+            summaryHoursEl.textContent = (totalDays * 24).toLocaleString();
+            summaryMinutesEl.textContent = (totalDays * 24 * 60).toLocaleString();
+        }
+
+        // --- BMI Calculator Logic ---
+        const weightInput = document.getElementById('bmi-weight');
+        const heightInput = document.getElementById('bmi-height');
+        const bmiResultValueEl = document.getElementById('bmi-result-value');
+        const bmiResultCategoryEl = document.getElementById('bmi-result-category');
+        const bmiIndicator = document.getElementById('bmi-indicator');
+
+        function calculateAndDisplayBMI() {
+            const weight = parseFloat(weightInput.value);
+            const height = parseFloat(heightInput.value);
+            if (isNaN(weight) || isNaN(height) || weight <= 0 || height <= 0) return;
+            const heightInMeters = height / 100;
+            const bmi = weight / (heightInMeters * heightInMeters);
+            const bmiRounded = bmi.toFixed(1);
+            bmiResultValueEl.innerHTML = `${bmiRounded} <span>BMI</span>`;
+            let category = '';
+            let color = '';
+            if (bmi < 18.5) {
+                category = 'Underweight';
+                color = 'var(--bmi-blue)';
+            } else if (bmi >= 18.5 && bmi < 25) {
+                category = 'Normal';
+                color = 'var(--bmi-green)';
+            } else {
+                category = 'Overweight';
+                color = 'var(--bmi-red)';
+            }
+            bmiResultCategoryEl.textContent = category;
+            bmiResultCategoryEl.style.color = color;
+            const minBmi = 16, maxBmi = 40;
+            let percentage = ((bmi - minBmi) / (maxBmi - minBmi)) * 100;
+            percentage = Math.max(0, Math.min(100, percentage));
+            bmiIndicator.style.left = `${percentage}%`;
+        }
+        
+        // --- Mass Calculator Logic ---
+        const kgRow = document.getElementById('mass-kg-row');
+        const gRow = document.getElementById('mass-g-row');
+        const kgValueDisplay = document.getElementById('mass-kg-value');
+        const gValueDisplay = document.getElementById('mass-g-value');
+        const massKeypad = document.querySelector('.mass-keypad');
+        let massInput = '0';
+        let activeMassUnit = 'kg';
+
+        function updateMassConversion() {
+            const numericValue = parseFloat(massInput) || 0;
+            let kgResult, gResult;
+            if (activeMassUnit === 'kg') {
+                kgResult = massInput;
+                gResult = numericValue * 1000;
+            } else { // activeMassUnit is 'g'
+                gResult = massInput;
+                kgResult = numericValue / 1000;
+            }
+            kgValueDisplay.textContent = formatMassNumber(kgResult);
+            gValueDisplay.textContent = formatMassNumber(gResult);
+            kgRow.classList.toggle('active', activeMassUnit === 'kg');
+            gRow.classList.toggle('active', activeMassUnit === 'g');
+        }
+
+        function formatMassNumber(num) {
+            if (typeof num === 'string') return num;
+             if (Number.isInteger(num)) return num.toString();
+            return parseFloat(num.toPrecision(12)).toString();
+        }
+
+        massKeypad.addEventListener('click', (event) => {
+            const target = event.target.closest('.btn');
+            if (!target) return;
+            
+            const key = target.textContent.trim();
+            if ((key >= '0' && key <= '9') || key === '00') {
+                if (massInput === '0' && key !== '00') massInput = key;
+                else if (massInput !== '0') massInput += key;
+            } else if (key === '.') {
+                if (!massInput.includes('.')) massInput += '.';
+            } else if (key === 'AC') {
+                massInput = '0';
+            } else if (target.matches('.btn-backspace')) {
+                massInput = massInput.slice(0, -1);
+                if (massInput === '') massInput = '0';
+            }
+            updateMassConversion();
+        });
+        kgRow.addEventListener('click', () => {
+            if (activeMassUnit === 'g') massInput = kgValueDisplay.textContent;
+            activeMassUnit = 'kg';
+            updateMassConversion();
+        });
+        gRow.addEventListener('click', () => {
+            if (activeMassUnit === 'kg') massInput = gValueDisplay.textContent;
+            activeMassUnit = 'g';
+            updateMassConversion();
+        });
+        
+        // --- Discount Calculator Logic ---
+        const discountOriginalPriceRow = document.getElementById('discount-original-price-row');
+        const discountPercentRow = document.getElementById('discount-percent-row');
+        const discountOriginalPriceEl = document.getElementById('discount-original-price');
+        const discountPercentEl = document.getElementById('discount-percent');
+        const discountFinalPriceEl = document.getElementById('discount-final-price');
+        const discountSaveInfoEl = document.getElementById('discount-save-info');
+        const discountKeypad = document.querySelector('.discount-keypad');
+        
+        let discountState = {
+            originalPrice: '1000',
+            discountPercent: '10',
+            activeField: 'originalPrice' // or 'discountPercent'
+        };
+        
+        function calculateAndDisplayDiscount() {
+            const price = parseFloat(discountState.originalPrice) || 0;
+            const percent = parseFloat(discountState.discountPercent) || 0;
+            const saved = price * (percent / 100);
+            const final = price - saved;
+            
+            discountOriginalPriceEl.textContent = Number(discountState.originalPrice).toLocaleString();
+            discountPercentEl.textContent = Number(discountState.discountPercent).toLocaleString();
+            discountFinalPriceEl.textContent = Number(final.toFixed(2)).toLocaleString();
+            discountSaveInfoEl.textContent = `You save ${Number(saved.toFixed(2)).toLocaleString()}`;
+        }
+
+        discountOriginalPriceRow.addEventListener('click', () => {
+            discountState.activeField = 'originalPrice';
+            discountOriginalPriceRow.classList.add('active');
+            discountPercentRow.classList.remove('active');
+        });
+        
+        discountPercentRow.addEventListener('click', () => {
+            discountState.activeField = 'discountPercent';
+            discountOriginalPriceRow.classList.remove('active');
+            discountPercentRow.classList.add('active');
+        });
+
+        discountKeypad.addEventListener('click', (e) => {
+            const target = e.target.closest('.btn');
+            if (!target) return;
+            
+            const key = target.textContent.trim();
+            let currentValue = discountState[discountState.activeField];
+            
+            if ((key >= '0' && key <= '9') || key === '00') {
+                 if (currentValue === '0' && key !== '00') currentValue = key;
+                 else if (currentValue !== '0' || key === '00') currentValue += key;
+            } else if (key === '.') {
+                if (!currentValue.includes('.')) {
+                    currentValue += '.';
+                }
+            } else if (target.classList.contains('btn-ac')) {
+                currentValue = '0';
+            } else if (target.classList.contains('btn-backspace')) {
+                currentValue = currentValue.slice(0, -1);
+                if (currentValue === '') {
+                    currentValue = '0';
+                }
+            }
+            
+            discountState[discountState.activeField] = currentValue;
+            calculateAndDisplayDiscount();
+        });
+
+
+        // --- Initializations ---
+        window.addEventListener('load', () => {
+            const now = new Date();
+            todayInput.valueAsDate = now;
+            now.setFullYear(now.getFullYear() - 25); // Default to 25 years old
+            dobInput.valueAsDate = now;
+            
+            calculateAndDisplayAge();
+            calculateAndDisplayBMI();
+            calculateAndDisplayDiscount();
+            updateMassConversion();
+        });
+        
+        dobInput.addEventListener('change', calculateAndDisplayAge);
+        todayInput.addEventListener('change', calculateAndDisplayAge);
+        weightInput.addEventListener('input', calculateAndDisplayBMI);
+        heightInput.addEventListener('input', calculateAndDisplayBMI);
+
+    </script>
+</body>
+</html>
